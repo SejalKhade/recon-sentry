@@ -33,6 +33,9 @@ models:
         tests: [not_null]
       - name: amount_at_risk
         tests: [not_null]
+      - name: counted_amount_at_risk
+        description: "Share of amount_at_risk to include in totals; 0 where another row already counts the same premium."
+        tests: [not_null]
       - name: days_open
         tests: [not_null]
 
@@ -52,3 +55,15 @@ models:
           - accepted_values:
               arguments:
                 values: ['orphan_contract', 'timing_break', 'amount_break', 'orphan_claim', 'duplicate_claim', 'overpayment', 'coverage_exceeded']
+
+  - name: dim_merchant_history
+    description: "SCD Type 2 merchant dimension. One row per merchant per attribute version."
+    columns:
+      - name: merchant_history_key
+        tests: [unique, not_null]
+      - name: merchant_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]

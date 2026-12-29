@@ -23,9 +23,9 @@ def prefect_env():
 def test_full_pipeline_runs_and_all_dbt_tests_pass():
     result = recon_flow.recon_pipeline(target="dev")
     assert [s[0] for s in result["steps"]] == [
-        "generate data", "dbt seed", "dbt run", "dbt test", "dbt docs generate"]
+        "generate data", "dbt seed", "dbt snapshot", "dbt run", "dbt test", "dbt docs generate"]
     counts = result["tests"]["counts"]
-    assert counts.get("pass", 0) == 48 and not counts.get("fail") and not counts.get("error")
+    assert counts.get("pass", 0) == 59 and not counts.get("fail") and not counts.get("error")
 
 
 def test_failing_dbt_test_fails_the_flow_without_retrying(monkeypatch):

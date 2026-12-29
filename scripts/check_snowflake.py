@@ -70,7 +70,7 @@ def main() -> int:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
 
     show = dbt("show", "--inline",
-               "select break_type, count(*) as breaks, round(sum(amount_at_risk), 2) as amount_at_risk "
+               "select break_type, count(*) as breaks, round(sum(counted_amount_at_risk), 2) as amount_at_risk "
                "from {{ ref('fct_recon_breaks') }} group by 1 order by 1", "--limit", "20")
     ver = subprocess.run(["dbt", "--version"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 

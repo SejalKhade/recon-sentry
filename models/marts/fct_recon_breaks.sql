@@ -172,10 +172,30 @@ all_breaks as (
     union all select * from duplicate_claims
     union all select * from overpayments
     union all select * from coverage_exceeded
+),
+
+-- One contract's premium can be flagged by more than one break type (an unpaid
+-- sale is a timing_break and also an amount_break). Both rows are kept, and only
+-- the largest is counted in totals.
+ranked_breaks as (
+    select
+        all_breaks.*,
+        row_number() over (
+            partition by
+                entity_id,
+                case
+                    when break_type in ('orphan_contract', 'timing_break', 'amount_break') then 'premium'
+                    else break_type
+                end
+            order by amount_at_risk desc, break_type desc
+        ) as money_rank
+    from all_breaks
 )
 
 select
-    row_number() over (order by opened_at, entity_id) as break_key,
+    -- break_type breaks ties: one entity can carry two break types on one date,
+    -- and without it break_key could differ between runs on identical data.
+    row_number() over (order by opened_at, entity_id, break_type) as break_key,
     break_type,
     severity,
     entity_type,
@@ -185,6 +205,8 @@ select
     opened_at,
     {{ dbt.datediff('opened_at', 'cast(' ~ today ~ ' as date)', 'day') }} as days_open,
     round(amount_at_risk, 2) as amount_at_risk,
+    -- Sum this column for totals. amount_at_risk is the exposure of one label.
+    case when money_rank = 1 then round(amount_at_risk, 2) else 0 end as counted_amount_at_risk,
     description,
     cast({{ today }} as date) as as_of_date
-from all_breaks
+from ranked_breaks

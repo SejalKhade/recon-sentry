@@ -145,10 +145,8 @@ def tbl(name: str) -> str:
     """Return fully-qualified table name for the active backend."""
     if use_snowflake:
         return f"RECON_SENTRY.RECON.{name}"
-    # DuckDB: dbt writes marts/analytics models into those schemas
-    if name in ("fct_recon_breaks", "fct_daily_break_snapshot"):
-        return f"marts.{name}"
-    return f"analytics.{name}"
+    # DuckDB: dbt builds every model into the default schema
+    return name
 
 
 # ------------------------------------------------------------------
@@ -172,7 +170,7 @@ with st.expander("About this project"):
     st.markdown(
         "- **Warehouse:** DuckDB locally · Snowflake in production (toggle in sidebar)\n"
         "- **Transformation:** dbt medallion pipeline — staging → intermediate → marts → analytics\n"
-        "- **Data quality:** 48 dbt tests including a singular business-invariant test\n"
+        "- **Data quality:** dbt tests including singular business-invariant tests\n"
         "- **Orchestration:** Prefect flow with retries\n"
         "- Synthetic dataset with 32 planted break patterns used for ground-truth validation"
     )
@@ -188,7 +186,7 @@ kpi_sql = f"""
 select
     count(*)                                                    as total_breaks,
     count(case when severity = 'high' then 1 end)               as high_severity,
-    round(sum(amount_at_risk), 2)                               as total_amount_at_risk,
+    round(sum(counted_amount_at_risk), 2)                       as total_amount_at_risk,
     round(avg(days_open), 1)                                    as avg_days_open
 from {tbl('fct_recon_breaks')}
 """

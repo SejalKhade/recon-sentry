@@ -24,7 +24,7 @@ merchant_breaks as (
     select
         merchant_id,
         count(*)                                                as total_breaks,
-        sum(amount_at_risk)                                     as total_amount_at_risk,
+        sum(counted_amount_at_risk)                             as total_amount_at_risk,
         sum(case when break_type = 'timing_break' then 1 else 0 end)     as timing_breaks,
         sum(case when break_type = 'amount_break' then 1 else 0 end)     as amount_breaks,
         sum(case when break_type = 'orphan_contract' then 1 else 0 end)  as orphan_contracts
