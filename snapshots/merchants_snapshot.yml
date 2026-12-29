@@ -1,0 +1,12 @@
+version: 2
+
+snapshots:
+  - name: merchants_snapshot
+    description: >
+      SCD Type 2 history of merchant attributes. The merchant source has no
+      updated_at column, so changes are detected by comparing column values.
+    relation: source('raw', 'merchants')
+    config:
+      unique_key: merchant_id
+      strategy: check
+      check_cols: ['merchant_name', 'category']

@@ -1,162 +1,162 @@
 [
   {
     "break_type": "amount_break",
-    "sale_id": "35b6a82a-307",
+    "sale_id": "bec39a37-9b3",
     "detail": "remittance 65.75 vs premium 71.25"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "b0b0df73-f59",
+    "sale_id": "5ab33edf-6e5",
     "detail": "remittance 15.98 vs premium 17.51"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "33f251f6-c9a",
+    "sale_id": "1d34d08e-7a4",
     "detail": "remittance 30.27 vs premium 34.48"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "b4b6ff26-8a8",
+    "sale_id": "77fc9703-1fd",
     "detail": "remittance 11.5 vs premium 12.34"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "7004ce3a-bc0",
+    "sale_id": "14296c07-f26",
     "detail": "remittance 38.0 vs premium 44.22"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "e0b831b4-48d",
+    "sale_id": "9be71737-06b",
     "detail": "remittance 19.84 vs premium 22.08"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "932e6e4d-e10",
+    "sale_id": "1a85910d-5a0",
     "detail": "remittance 78.81 vs premium 95.28"
   },
   {
     "break_type": "amount_break",
-    "sale_id": "9bdbdcd9-7e7",
+    "sale_id": "4223623b-cc3",
     "detail": "remittance 12.18 vs premium 16.68"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "c8b06329-43e",
+    "sale_id": "9c7c7377-79a",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "b385b602-7d3",
+    "sale_id": "295d6fbf-430",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "44a54058-c99",
+    "sale_id": "638c254c-076",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "abf566c5-548",
+    "sale_id": "21bddb41-069",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "97f11b29-ee2",
+    "sale_id": "aefcfad8-efc",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "timing_break",
-    "sale_id": "47f18782-b7c",
+    "sale_id": "0de051a6-69c",
     "detail": "remittance not yet received"
   },
   {
     "break_type": "orphan_contract",
-    "contract_id": "ce03fc7e-5b7",
+    "contract_id": "6f887f28-3e4",
     "detail": "contract has no corresponding merchant sale"
   },
   {
     "break_type": "orphan_contract",
-    "contract_id": "af2579af-e86",
+    "contract_id": "beed10b6-4f6",
     "detail": "contract has no corresponding merchant sale"
   },
   {
     "break_type": "orphan_contract",
-    "contract_id": "087e6c8f-f6d",
+    "contract_id": "a21b0307-82a",
     "detail": "contract has no corresponding merchant sale"
   },
   {
     "break_type": "orphan_contract",
-    "contract_id": "68c25836-b1b",
+    "contract_id": "59e1ac09-597",
     "detail": "contract has no corresponding merchant sale"
   },
   {
     "break_type": "orphan_contract",
-    "contract_id": "6806cd40-450",
+    "contract_id": "1a5165ca-3c7",
     "detail": "contract has no corresponding merchant sale"
   },
   {
     "break_type": "orphan_claim",
-    "claim_id": "10054b56-560",
+    "claim_id": "7b07fd31-a42",
     "detail": "claim references non-existent contract"
   },
   {
     "break_type": "orphan_claim",
-    "claim_id": "05421dd8-ed8",
+    "claim_id": "8412a335-d88",
     "detail": "claim references non-existent contract"
   },
   {
     "break_type": "orphan_claim",
-    "claim_id": "4b2ba4dd-5c6",
+    "claim_id": "73069588-45d",
     "detail": "claim references non-existent contract"
   },
   {
     "break_type": "orphan_claim",
-    "claim_id": "7b01cd9d-123",
+    "claim_id": "e916da57-f24",
     "detail": "claim references non-existent contract"
   },
   {
     "break_type": "duplicate_claim",
-    "claim_id": "b3ca226d-2d3",
+    "claim_id": "31274148-7c7",
     "detail": "claim reimbursed twice"
   },
   {
     "break_type": "duplicate_claim",
-    "claim_id": "792c4001-378",
+    "claim_id": "15969802-b6d",
     "detail": "claim reimbursed twice"
   },
   {
     "break_type": "duplicate_claim",
-    "claim_id": "577bce82-107",
+    "claim_id": "8a2e6a93-c55",
     "detail": "claim reimbursed twice"
   },
   {
     "break_type": "overpayment",
-    "reimbursement_id": "1b5573bd-654",
+    "reimbursement_id": "27aa7cbc-233",
     "detail": "paid 128.89 exceeds claim amount"
   },
   {
     "break_type": "overpayment",
-    "reimbursement_id": "c4345c67-f72",
+    "reimbursement_id": "a981b098-b2c",
     "detail": "paid 727.51 exceeds claim amount"
   },
   {
     "break_type": "overpayment",
-    "reimbursement_id": "5f5760e9-852",
+    "reimbursement_id": "4082cbb9-48b",
     "detail": "paid 378.29 exceeds claim amount"
   },
   {
     "break_type": "overpayment",
-    "reimbursement_id": "0a4c5a50-322",
+    "reimbursement_id": "80599b93-79c",
     "detail": "paid 516.14 exceeds claim amount"
   },
   {
     "break_type": "coverage_exceeded",
-    "contract_id": "408d1665-c5b",
+    "contract_id": "edcb8cb6-069",
     "detail": "cumulative payouts will exceed coverage_limit"
   },
   {
     "break_type": "coverage_exceeded",
-    "contract_id": "923ab818-433",
+    "contract_id": "d56ce8ea-195",
     "detail": "cumulative payouts will exceed coverage_limit"
   }
 ]

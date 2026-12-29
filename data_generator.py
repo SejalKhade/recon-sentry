@@ -44,7 +44,15 @@ SEEDS_DIR.mkdir(exist_ok=True)
 # Configuration
 # ------------------------------------------------------------------
 
-random.seed(42)  # reproducible
+SEED = 42
+
+# IDs come from their own seeded stream, so changing how IDs are built does not
+# shift the dates and amounts drawn from the main stream.
+_id_rng = random.Random()
+
+
+def new_id() -> str:
+    return str(uuid.UUID(int=_id_rng.getrandbits(128), version=4))[:12]
 
 NUM_MERCHANTS = 8
 NUM_SERVICERS = 4
@@ -97,6 +105,8 @@ def money(low: float, high: float) -> float:
 # ------------------------------------------------------------------
 
 def generate() -> dict:
+    random.seed(SEED)
+    _id_rng.seed(SEED)
     sales = []
     contracts = []
     claims = []
@@ -106,8 +116,8 @@ def generate() -> dict:
     for _ in range(NUM_SALES):
         merchant = random.choice(MERCHANTS)
         sale_date = rand_date(START_DATE, END_DATE - timedelta(days=30))
-        sale_id = str(uuid.uuid4())[:12]
-        contract_id = str(uuid.uuid4())[:12]
+        sale_id = new_id()
+        contract_id = new_id()
         product_price = money(50, 2000)
         premium = round(product_price * random.uniform(0.05, 0.15), 2)
 
@@ -161,10 +171,10 @@ def generate() -> dict:
     # 3. orphan_contract: add 5 contracts with no matching sale
     for _ in range(5):
         merchant = random.choice(MERCHANTS)
-        contract_id = str(uuid.uuid4())[:12]
+        contract_id = new_id()
         contracts.append({
             "contract_id": contract_id,
-            "sale_id": str(uuid.uuid4())[:12],  # sale_id that does not exist in sales
+            "sale_id": new_id(),  # sale_id that does not exist in sales
             "merchant_id": merchant["merchant_id"],
             "issued_date": rand_date(START_DATE, END_DATE).strftime("%Y-%m-%d"),
             "premium": money(20, 200),
@@ -186,7 +196,7 @@ def generate() -> dict:
     claim_contracts = random.sample(real_contracts, n_claims)
 
     for contract in claim_contracts:
-        claim_id = str(uuid.uuid4())[:12]
+        claim_id = new_id()
         servicer = random.choice(SERVICERS)
         issued = datetime.strptime(contract["issued_date"], "%Y-%m-%d")
         claim_date = issued + timedelta(days=random.randint(30, 180))
@@ -205,7 +215,7 @@ def generate() -> dict:
         claims.append(claim_row)
 
         reimb_row = {
-            "reimbursement_id": str(uuid.uuid4())[:12],
+            "reimbursement_id": new_id(),
             "claim_id": claim_id,
             "servicer_id": servicer["servicer_id"],
             "paid_date": (claim_date + timedelta(days=random.randint(7, 30))).strftime("%Y-%m-%d"),
@@ -215,11 +225,11 @@ def generate() -> dict:
 
     # 4. orphan_claim: add 4 claims for non-existent contracts
     for _ in range(4):
-        claim_id = str(uuid.uuid4())[:12]
+        claim_id = new_id()
         servicer = random.choice(SERVICERS)
         claims.append({
             "claim_id": claim_id,
-            "contract_id": str(uuid.uuid4())[:12],  # non-existent
+            "contract_id": new_id(),  # non-existent
             "servicer_id": servicer["servicer_id"],
             "claim_date": rand_date(START_DATE, END_DATE).strftime("%Y-%m-%d"),
             "claim_amount": money(50, 500),
@@ -234,7 +244,7 @@ def generate() -> dict:
     # 5. duplicate_claim: pick 3 existing claims and add a duplicate reimbursement
     for claim in random.sample([c for c in claims if c["contract_id"] in {rc["contract_id"] for rc in real_contracts}], 3):
         dup_reimb = {
-            "reimbursement_id": str(uuid.uuid4())[:12],
+            "reimbursement_id": new_id(),
             "claim_id": claim["claim_id"],
             "servicer_id": claim["servicer_id"],
             "paid_date": (datetime.strptime(claim["claim_date"], "%Y-%m-%d") + timedelta(days=random.randint(10, 40))).strftime("%Y-%m-%d"),
@@ -258,8 +268,8 @@ def generate() -> dict:
 
     # 7. coverage_exceeded: force cumulative payouts on 2 contracts to exceed limit
     for contract in random.sample(real_contracts, 2):
-        extra_claim_id = str(uuid.uuid4())[:12]
-        extra_reimb_id = str(uuid.uuid4())[:12]
+        extra_claim_id = new_id()
+        extra_reimb_id = new_id()
         servicer = random.choice(SERVICERS)
         claim_date = datetime.strptime(contract["issued_date"], "%Y-%m-%d") + timedelta(days=random.randint(30, 100))
         claims.append({

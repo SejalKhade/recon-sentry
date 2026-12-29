@@ -1,10 +1,10 @@
 """
 Prefect flow that orchestrates the Recon Sentry pipeline:
 
-    generate synthetic data -> dbt seed -> dbt run -> dbt test -> dbt docs
+    generate synthetic data -> dbt seed -> dbt snapshot -> dbt run -> dbt test -> dbt docs
 
 Design choices (what an orchestrator is for):
-  * retries on steps that can fail for transient reasons (generate, seed, run, docs)
+  * retries on steps that can fail for transient reasons (generate, seed, snapshot, run, docs)
   * NO retry on `dbt test`: a failing data-quality test is a real finding, not a glitch
   * every dbt step is a task, so the run shows per-step state, duration and logs
   * a markdown artifact summarizes models/tests built, passed and failed
@@ -56,6 +56,11 @@ def dbt_seed(target: str) -> str:
     return _run(["dbt", "seed", "--profiles-dir", ".", "--target", target])
 
 
+@task(name="dbt-snapshot", retries=2, retry_delay_seconds=10)
+def dbt_snapshot(target: str) -> str:
+    return _run(["dbt", "snapshot", "--profiles-dir", ".", "--target", target])
+
+
 @task(name="dbt-run", retries=2, retry_delay_seconds=10)
 def dbt_run(target: str) -> str:
     return _run(["dbt", "run", "--profiles-dir", ".", "--target", target])
@@ -92,6 +97,8 @@ def recon_pipeline(target: str = "dev", generate: bool = True, docs: bool = True
         steps.append(("generate data", "ok"))
     dbt_seed(target)
     steps.append(("dbt seed", "ok"))
+    dbt_snapshot(target)
+    steps.append(("dbt snapshot", "ok"))
     dbt_run(target)
     steps.append(("dbt run", "ok"))
     test_tail = dbt_test(target)

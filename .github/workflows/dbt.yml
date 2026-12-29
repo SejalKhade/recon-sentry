@@ -1,7 +1,7 @@
 name: dbt CI
 
 # Every PR and push to main: lint for warehouse-specific SQL, build the whole dbt project
-# (seeds + models + 48 tests) on DuckDB, run the Prefect orchestration tests, and keep dbt artifacts.
+# (seeds + snapshot + models + 59 tests) on DuckDB, run the Prefect orchestration tests, and keep dbt artifacts.
 # A Snowflake job runs only when the repository has Snowflake secrets configured.
 
 on:
@@ -44,6 +44,9 @@ jobs:
 
       - name: Orchestration tests (Prefect flow, retry behaviour)
         run: pytest flows -q
+
+      - name: Integration tests (SCD2 history, idempotency, snapshot, planted breaks)
+        run: pytest integration_tests -q -s
 
       - name: Upload dbt artifacts
         if: always()

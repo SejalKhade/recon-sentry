@@ -1,28 +1,29 @@
 -- fct_daily_break_snapshot
 --
 -- Point-in-time capture of the reconciliation break state.
--- One row per (snapshot_date, break_key). On every dbt run, we insert
--- rows for today's snapshot and leave historical snapshots untouched.
+-- One row per (snapshot_date, break_key).
 --
 -- Why incremental: `fct_recon_breaks` is a live "as of now" view.
 -- Reconciliation trend analysis (are we accumulating breaks faster than
--- we resolve them?) needs history, and history has to be append-only.
--- Rebuilding this table on every run would delete yesterday's history.
+-- we resolve them?) needs history.
 --
 -- Materialization strategy:
---   - full-refresh: build the entire history (only used on first run
---     or when explicitly forced with --full-refresh).
---   - incremental: append only rows whose snapshot_date is not already
---     present in the table.
+--   - Each run replaces today's rows and leaves earlier dates untouched, so
+--     a rebuild after a data change shows the latest state of the day.
+--   - delete+insert keyed on snapshot_date replaces the whole day, so breaks
+--     that have disappeared are removed too. With no breaks at all there are
+--     no incoming keys, so a post-hook clears the day.
+--   - Do not move the delete into a pre-hook: on DuckDB that fails when the
+--     same run also adds a column to this table.
+--   - `--full-refresh` drops the history. It cannot be rebuilt from seeds.
 --
--- Snowflake portability: current_date is ANSI. The `unique_key` and
--- `incremental_strategy` config values work identically on Snowflake
--- and DuckDB adapters.
+-- Snowflake portability: current_date is ANSI.
 
 {{ config(
     materialized = 'incremental',
-    unique_key = ['snapshot_date', 'break_key'],
+    unique_key = 'snapshot_date',
     incremental_strategy = 'delete+insert',
+    post_hook = "delete from {{ this }} where snapshot_date = current_date and not exists (select 1 from {{ ref('fct_recon_breaks') }})",
     on_schema_change = 'append_new_columns'
 ) }}
 
@@ -43,18 +44,9 @@ todays_snapshot as (
         opened_at,
         days_open,
         amount_at_risk,
+        counted_amount_at_risk,
         description
     from breaks
 )
 
 select * from todays_snapshot
-
-{% if is_incremental() %}
-    -- Only append rows for snapshot_dates we have not yet recorded.
-    -- On the very first run, is_incremental() is false and we insert
-    -- everything. On subsequent runs, this WHERE clause skips days
-    -- already captured.
-    where snapshot_date not in (
-        select distinct snapshot_date from {{ this }}
-    )
-{% endif %}

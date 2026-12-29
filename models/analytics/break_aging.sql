@@ -15,7 +15,7 @@ select
         else '60+ days'
     end                                                as aging_bucket,
     count(*)                                           as break_count,
-    round(sum(amount_at_risk), 2)                      as total_amount_at_risk,
+    round(sum(counted_amount_at_risk), 2)              as total_amount_at_risk,
     round(avg(days_open), 1)                           as avg_days_open,
     max(days_open)                                     as max_days_open
 from breaks
